@@ -166,6 +166,9 @@ Wayback Machine holds an archived copy of the repository page, capture
 <p>Evidence digest (SHA-256 hash chain):
 <code>fae1044464e6e914d3666beff5126ac24045765400cfaa4b1a6e782a35304683</code><br>
 HMAC-signed; <code>verify-evidence</code> returned <strong>INTACT</strong>, exit 0.</p>
+<h3>Second case, same pattern</h3>
+<p>On <strong>December 14, 2026</strong> RepoVouch audited <code>bitbucket.org/atlassian/confluence</code>. Every decisive probe said <strong>secure</strong> — API 404, git not found, web page 404. The web-archive probe disagreed: <strong>EXPOSED (high)</strong>, Wayback capture <code>20260208012606</code>. Verdict: <strong>EXPOSED</strong> (1 high, 2 medium, 9 info). Name-match probes also found same-named packages and a public Docker Hub image <code>atlassian/confluence</code> — reported medium, never flipping the verdict alone.</p>
+<p>Controls against false positives, same sweep: <code>bitbucket.org/atlassian/jira</code>, <code>atlassian/stash</code> and <code>atlassian/hipchat</code> all audited <strong>SECURE</strong> — same-named packages exist, and RepoVouch correctly did not call them exposed.</p>
 <h3>Controls, same day</h3>
 <ul>
 <li><code>github.com/veritassoleil4-collab/ghostslice-rs</code> (private) &mdash; <strong>SECURE</strong>, all 11 probes info</li>
