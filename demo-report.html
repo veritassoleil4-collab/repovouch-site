@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoVouch report — python/cpython</title>
+<style>
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px;
+  margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.5; }
+h1 { font-size: 1.6rem; margin-bottom: 0; }
+.sub { color: #555; margin-top: .25rem; }
+.verdict { font-size: 1.4rem; font-weight: 800; padding: .6rem 1rem;
+  border-radius: 8px; display: inline-block; }
+.SECURE { background: #dcfce7; color: #166534; }
+.EXPOSED { background: #fee2e2; color: #991b1b; }
+.INCONCLUSIVE { background: #fef3c7; color: #92400e; }
+table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+th, td { text-align: left; border-bottom: 1px solid #ddd; padding: .5rem;
+  vertical-align: top; }
+.pill { font-weight: 700; white-space: nowrap; }
+.exposed { color: #991b1b; } .secure { color: #166534; }
+.inconclusive { color: #92400e; } .skipped { color: #555; }
+.muted { color: #555; font-size: .9rem; }
+code { background: #f3f3f3; padding: .1rem .3rem; border-radius: 4px;
+  word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>RepoVouch</h1>
+<p class="sub">Independent Repository Exposure Intelligence</p>
+<p><span class="verdict EXPOSED">EXPOSED</span></p>
+<p><strong>Repository:</strong> <code>https://github.com/python/cpython</code></p>
+<p><strong>Host:</strong> github &nbsp; <strong>Checked at:</strong> 2026-12-14T19:34:19Z</p>
+<p>EXPOSED — 7 probe(s) proved public access: Public API lookup, Public git access (ls-remote), Unauthenticated web page, Raw file access, Public forks / mirrors, Public code search, Web archive / cache. This repository is not private. Name-match finding(s) also present: Package-registry name match (heuristic, medium).</p>
+<p><strong>Severity:</strong> highest critical (4 critical, 3 high, 1 medium, 2 info)</p>
+<table><thead><tr><th>Probe</th><th>Status</th><th>Severity</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Public API lookup</td><td class="pill exposed">EXPOSED</td><td class="pill">CRITICAL</td><td>Public API returned repository metadata without authentication (HTTP 200): python/cpython, visibility=public.<br><code>https://api.github.com/repos/python/cpython</code><br><em>Fix: Make the repository private (GitHub: Settings &gt; General &gt; Danger Zone &gt; Change visibility; GitLab/Bitbucket: Settings &gt; General &gt; Visibility). Then revoke and rotate any tokens, credentials or secrets that were in the repo, and check the host&#x27;s access log for anonymous reads.</em></td></tr>
+<tr><td>Public git access (ls-remote)</td><td class="pill exposed">EXPOSED</td><td class="pill">CRITICAL</td><td>git ls-remote returned a HEAD commit without authentication: 001e# service=git-upload-pack
+000001590446d208f301395a8dae1a2734029d874024eda9 H<br><code>https://github.com/python/cpython.git</code><br><em>Fix: Make the repository private so anonymous git clone/fetch is refused. Check that the .git directory is not also served by a web server, and rotate any secrets that were in the repo&#x27;s history.</em></td></tr>
+<tr><td>Unauthenticated web page</td><td class="pill exposed">EXPOSED</td><td class="pill">CRITICAL</td><td>Repository web page loaded without authentication (HTTP 200).<br><code>https://github.com/python/cpython</code><br><em>Fix: Make the repository private, remove any public links to it, and check the host&#x27;s public explore/search pages no longer list it.</em></td></tr>
+<tr><td>Raw file access</td><td class="pill exposed">EXPOSED</td><td class="pill">CRITICAL</td><td>Raw file LICENSE (main) readable without authentication (HTTP 200).<br><code>https://raw.githubusercontent.com/python/cpython/main/LICENSE</code><br><em>Fix: Make the repository private, then rotate any secret that was in the exposed file (README / LICENSE can embed keys or internal URLs), and purge CDN caches that may still serve the raw file.</em></td></tr>
+<tr><td>Public forks / mirrors</td><td class="pill exposed">EXPOSED</td><td class="pill">HIGH</td><td>Public API lists at least 1 public fork(s) of this repository.<br><code>https://api.github.com/repos/python/cpython/forks?per_page=1</code><br><em>Fix: Delete public forks you control and ask other fork owners to delete theirs. A fork stays public even after the origin is privatised — privatising the origin alone does not recall public copies.</em></td></tr>
+<tr><td>Search-engine indexing</td><td class="pill secure">SECURE</td><td class="pill">INFO</td><td>No result link for this repository on Bing (weak evidence only — absence from one engine does not prove non-indexing).<br><code>https://www.bing.com/search?q=site%3Agithub.com/python/cpython</code></td></tr>
+<tr><td>Package-registry name match</td><td class="pill exposed">EXPOSED</td><td class="pill">MEDIUM</td><td>A package named &#x27;cpython&#x27; exists on npm. Name-match heuristic only — this does not prove the package came from this repo.<br><code>https://registry.npmjs.org/cpython</code><br><em>Fix: If the package is yours, unpublish or restrict it (or rename it so it no longer matches the repo). If it is unrelated, confirm it was not built from this repo — no action is needed for a coincidental name match.</em></td></tr>
+<tr><td>Public code search</td><td class="pill exposed">EXPOSED</td><td class="pill">HIGH</td><td>Sourcegraph&#x27;s public code-search index contains github.com/python/cpython — the repository is publicly searchable. (grep.app could not be used (grep.app request failed (Remote end closed connection without response)).)<br><code>https://sourcegraph.com/.api/search/stream?q=context%3Aglobal+repo%3A%5Egithub%5C.com%2Fpython%2Fcpython%24+select%3Arepo&amp;v=V3&amp;t=literal</code><br><em>Fix: The code is in a public code-search index. Make the repository private first, then request removal / reindexing from the search provider (grep.app / Sourcegraph) so the indexed copy is dropped, and rotate any secrets that were in the indexed code.</em></td></tr>
+<tr><td>Web archive / cache</td><td class="pill exposed">EXPOSED</td><td class="pill">HIGH</td><td>The Wayback Machine holds an archived copy of https://github.com/python/cpython (capture 20161212222803) — a public copy of the repository page exists.<br><code>https://web.archive.org/cdx/search/cdx?url=github.com/python/cpython%2A&amp;output=json&amp;limit=5</code><br><em>Fix: An archived copy of the repository page exists. Make the repository private first, then request exclusion / removal from the archive (Wayback Machine) and rotate any secrets that were in the archived pages.</em></td></tr>
+<tr><td>Container-registry name match</td><td class="pill secure">SECURE</td><td class="pill">INFO</td><td>No public Docker Hub image named python/cpython (404; weak evidence only). Docker Hub only — GHCR is not checked, it has no unauthenticated listing API.<br><code>https://hub.docker.com/v2/repositories/python/cpython/</code></td></tr>
+</tbody></table>
+<h2>Exposed-content secret check</h2>
+<p>Sampled already-public file(s): <code>LICENSE</code> (13804 bytes).</p>
+<p>No high-confidence secret patterns found in the sampled files.</p>
+<p class="muted">Secret check scope: only a small fixed set of already-public raw files was sampled (capped at 256 KiB) for a short list of high-confidence credential patterns. No findings does not prove the repository, its history, forks, packages or images contain no secrets.</p>
+<p class="muted">RepoVouch tests only the public routes listed in this report. A SECURE verdict means those routes did not expose the repository; it cannot prove absolute privacy.</p>
+</body>
+</html>

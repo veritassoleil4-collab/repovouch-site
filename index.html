@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoVouch — Independent Repository Exposure Intelligence</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px;
+    margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; line-height: 1.55; }
+  h1 { font-size: 2.2rem; margin-bottom: 0; }
+  .tagline { color: #444; font-size: 1.15rem; margin-top: .25rem; }
+  .verdicts { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.2rem 0; }
+  .verdict { font-weight: 800; padding: .5rem .9rem; border-radius: 8px; }
+  .SECURE { background: #dcfce7; color: #166534; }
+  .EXPOSED { background: #fee2e2; color: #991b1b; }
+  .INCONCLUSIVE { background: #fef3c7; color: #92400e; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { text-align: left; border-bottom: 1px solid #ddd; padding: .5rem;
+    vertical-align: top; }
+  code, pre { background: #f3f3f3; border-radius: 4px; }
+  code { padding: .1rem .3rem; word-break: break-all; }
+  pre { padding: .8rem; overflow-x: auto; }
+  .muted { color: #555; font-size: .92rem; }
+  .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem;
+    margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>RepoVouch</h1>
+<p class="tagline"><strong>Independent Repository Exposure Intelligence</strong></p>
+<p>RepoVouch independently tests whether a repository marked private
+is actually private — or publicly available through search engines,
+APIs, raw-file hosts, git, mirrors, code-search indexes, web archives,
+or other unauthenticated routes. Paste a repository URL, run an
+audit, get a conclusive result with evidence. No account, no
+credentials, and no access to the repository's contents are needed
+for the core audit: the check is made from outside, the way an
+anonymous visitor would see it.</p>
+
+<div class="verdicts">
+  <span class="verdict SECURE">SECURE</span>
+  <span class="verdict EXPOSED">EXPOSED</span>
+  <span class="verdict INCONCLUSIVE">INCONCLUSIVE</span>
+</div>
+<p><strong>SECURE</strong> means every decisive public route returned
+not-found. <strong>EXPOSED</strong> means at least one probe proved
+public access. <strong>INCONCLUSIVE</strong> means a decisive probe
+could not be completed — it is never treated as secure. Every probe
+carries a severity (critical / high / medium / low / info) and a
+concrete remediation step.</p>
+
+<h2>What it checks</h2>
+<table>
+<thead><tr><th>Probe</th><th>What a hit proves</th></tr></thead>
+<tbody>
+<tr><td>Public API lookup</td><td>The host API returns the repository to an anonymous request.</td></tr>
+<tr><td>Public git access (ls-remote)</td><td>Anonymous git clone/fetch is possible.</td></tr>
+<tr><td>Unauthenticated web page</td><td>The repository page loads without sign-in. A renamed/transferred GitHub repository is reported with its current address (redirected_to) — re-audit the current name.</td></tr>
+<tr><td>Raw file access</td><td>A common file (README / LICENSE) is publicly readable.</td></tr>
+<tr><td>Public forks / mirrors</td><td>A public copy exists that privatising the origin will not recall.</td></tr>
+<tr><td>Search-engine indexing</td><td>The repository is discoverable through DuckDuckGo, Bing or Brave.</td></tr>
+<tr><td>Package-registry name match</td><td>A same-named npm, PyPI, crates.io, RubyGems or NuGet package exists, or the Go module proxy serves github.com/owner/repo (GitHub repositories only; name heuristic, medium — never flips the verdict alone). The package's declared repository/homepage URL is compared with the audited repository: a match is stronger evidence, a mismatch or missing URL is a plain name match; a Go module hit's provenance is inherent in the module path, though a cached copy can predate the repository going private.</td></tr>
+<tr><td>Public code search</td><td>The code is in the grep.app or Sourcegraph public index.</td></tr>
+<tr><td>Web archive / cache</td><td>The Wayback Machine holds a capture of the repository page.</td></tr>
+<tr><td>Container-registry name match</td><td>A same-named public Docker Hub, Quay.io or GHCR image exists (name heuristic, medium; GHCR is checked for GitHub repositories via its anonymous token flow, evidence names each registry separately).</td></tr>
+<tr><td>GitHub Pages site</td><td>A site is published at owner.github.io/repo — content from the repository is public even if the repository is private.</td></tr>
+<tr><td>Public release assets</td><td>GitHub/GitLab release assets (binaries, source tarballs) are publicly downloadable (v1.8.0).</td></tr>
+<tr><td>Authenticated access (opt-in)</td><td>With a token you supply: token can read it and the public cannot is the strongest SECURE evidence; both can read it is EXPOSED.</td></tr>
+</tbody>
+</table>
+<p>Supported hosts: GitHub, GitLab (including detected self-hosted
+GitLab), Bitbucket, Gitea (detected), Azure DevOps, SourceHut, and
+generic https git hosts (host-specific probes are skipped there and
+reported as skipped, never as secure). Authenticated verification
+is available for GitHub, GitLab and Bitbucket; tokens are used for
+one request to their own host and never written to any report,
+history file or log.</p>
+
+<div class="card">
+<h2>Exposed-content secret check</h2>
+<p>Only after a decisive probe has already proved the repository is
+publicly readable does RepoVouch sample a small fixed set of
+already-public raw files (README, LICENSE and a few common config
+names, capped at 256 KiB) for high-confidence credential patterns —
+AWS access key IDs, GitHub/GitLab/Slack tokens, private-key blocks
+and high-entropy credential assignments. Findings are redacted
+(type, file, line, first four characters at most), graded critical,
+and never change the verdict. A repository that is not proven
+publicly readable is never content-scanned. This is not a general
+secret scanner: no findings proves nothing about the rest of the
+repository or its history.</p>
+</div>
+
+<h2>Evidence you can hand to someone</h2>
+<p>An audit can be written as a tamper-evident evidence report: a
+SHA-256 hash chain over the verdict and every probe, verifiable
+later with <code>repovouch verify-evidence</code>. It can be
+<strong>Ed25519-signed</strong> (v2.0.0: <code>repovouch
+keygen</code> creates a keypair — private key file mode 0600,
+never printed — <code>audit --sign-key</code> signs, and anyone
+with the public key can verify with
+<code>verify-evidence --pubkey</code>: public-key provenance,
+not shared-secret). HMAC signing with a key from the
+environment is also supported, and the two can coexist.
+Evidence bundles package the
+signed evidence JSON with an HTML report and verification
+instructions. An audit can also be exported as an
+<strong>in-toto/DSSE attestation</strong> (v2.1.0:
+<code>audit --attestation</code> — in-toto Statement v1,
+subject = repository URL + evidence digest, predicate =
+verdict/severity/probe summary — Ed25519-signed over the DSSE
+PAE with <code>--sign-key</code>, unsigned with a stated note
+otherwise; <code>verify-attestation --pubkey</code> verifies,
+and a signed evidence bundle carries
+<code>attestation.json</code>). Probe profiles (<code>--profile
+quick|standard|full</code>, <code>--only</code>/<code>--skip</code>)
+trade coverage for speed and control, and
+<code>repovouch schema</code> prints the report JSON Schema. Reports also export as JSON, self-contained HTML, CSV
+history, and SARIF 2.1.0 for GitHub code scanning. A demo HTML
+report from a real live audit of the public
+<code>python/cpython</code> repository is included alongside this
+page as <code>demo-report.html</code>.</p>
+
+<h2>Built for agents and automation</h2>
+<p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server with
+audit, audit_org, history, dashboard and verify_evidence tools.
+Tokens are read from the server environment only and are rejected
+as tool arguments, so they never transit an agent transcript. There
+is also a web UI with a per-repository dashboard with severity
+trends and a since-previous-audit diff, scheduled watchlist audits with webhook/email alerts, an
+org/user scan, batch audits, report comparison, a reusable CI
+workflow, and a Docker deployment.</p>
+
+<h2>Install and run</h2>
+<p>Python 3.11+, standard library only — no dependencies.</p>
+<pre>git clone https://github.com/veritassoleil4-collab/Repovouch-
+cd Repovouch-
+pip install .
+repovouch audit https://github.com/owner/repo
+repovouch audit https://github.com/owner/repo --sarif out.sarif
+repovouch audit https://github.com/owner/repo --evidence-bundle ./bundle
+repovouch verify-evidence ./bundle/evidence.json
+repovouch keygen --out signer
+repovouch audit https://github.com/owner/repo --evidence evidence.json --sign-key signer.key
+repovouch verify-evidence evidence.json --pubkey signer.pub
+repovouch audit https://github.com/owner/repo --attestation attestation.json --sign-key signer.key
+repovouch verify-attestation attestation.json --pubkey signer.pub
+repovouch audit https://github.com/owner/repo --profile quick
+repovouch serve
+repovouch mcp</pre>
+<p class="muted">The package is not published to PyPI; install it from
+a checkout or a release tarball.</p>
+
+<h2>Honest limits</h2>
+<ul>
+<li>No external tool can prove absolute privacy. SECURE means the
+tested public routes did not expose the repository — not that no
+other route, leak or copy exists.</li>
+<li>Search, code-search and archive absence is weak evidence: a
+repository can be public and unindexed, or indexed elsewhere.</li>
+<li>Package- and container-registry matches are name heuristics,
+not proof of origin, and never flip a verdict on their own.
+Package provenance compares self-declared registry
+metadata URLs, which can be wrong or stale. The release-assets
+probe (v1.8.0) lists only the latest GitHub/GitLab
+release; mirrored assets are not seen.</li>
+<li>Some routes are skipped on some hosts (for example raw-file
+and forks on Azure DevOps and SourceHut, and GHCR on non-GitHub hosts);
+skipped is reported as skipped, not tested.</li>
+<li>An unsigned evidence chain proves a file was not altered after
+creation, not who created it. HMAC signing proves a holder of the
+shared key created it — shared-secret provenance, not public-key
+identity. Ed25519 signing proves the holder of that private key
+created it and anyone with the public key can verify that, but
+who the holder is and which public key to trust must come from
+out of band (publish the fingerprint somewhere an attacker
+cannot rewrite). A signed DSSE attestation proves the key
+holder attested to that verdict summary (same out-of-band
+trust limit); an unsigned one proves nothing about who
+produced it. A quick-profile SECURE means the decisive
+routes did not expose the repository — copies and indexes were
+not tested.</li>
+<li>The secret check samples only a few already-public files for a
+short pattern list. It is not a substitute for a dedicated secret
+scanner over code you control.</li>
+</ul>
+
+<p class="muted">This page is static distribution groundwork included
+in the repository under <code>docs/</code>; it is not deployed
+anywhere, and no pricing is stated. RepoVouch is proprietary —
+all rights reserved, Ghost Developer Studio.</p>
+</body>
+</html>
