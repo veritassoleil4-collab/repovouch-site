@@ -55,7 +55,7 @@ concrete remediation step.</p>
 <thead><tr><th>Probe</th><th>What a hit proves</th></tr></thead>
 <tbody>
 <tr><td>Public API lookup</td><td>The host API returns the repository to an anonymous request.</td></tr>
-<tr><td>Public git access (ls-remote)</td><td>Anonymous git clone/fetch is possible.</td></tr>
+<tr><td>Public git access (ls-remote)</td><td>Anonymous clone/fetch is possible.</td></tr>
 <tr><td>Unauthenticated web page</td><td>The repository page loads without sign-in. A renamed/transferred GitHub repository is reported with its current address (redirected_to) — re-audit the current name.</td></tr>
 <tr><td>Raw file access</td><td>A common file (README / LICENSE) is publicly readable.</td></tr>
 <tr><td>Public forks / mirrors</td><td>A public copy exists that privatising the origin will not recall.</td></tr>
@@ -124,7 +124,14 @@ page as <code>demo-report.html</code>.</p>
 
 <h2>Built for agents and automation</h2>
 <p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server with
-audit, audit_org, history, dashboard and verify_evidence tools.
+seven tools: audit, delete_check, title_check, audit_org, history,
+dashboard and verify_evidence. <code>delete_check</code> is read-only
+verification that a deleted or private resource is no longer publicly
+served — it deletes nothing and makes no writes. A hosted Streamable
+HTTP endpoint (v3.17.4) serves the same tools behind gateway-token
+authentication; a separate low-privilege health token allows only
+initialize, ping and tools/list for directory health checks, with
+tools/call denied.
 Tokens are read from the server environment only and are rejected
 as tool arguments, so they never transit an agent transcript. There
 is also a web UI with a per-repository dashboard with severity
@@ -132,25 +139,22 @@ trends and a since-previous-audit diff, scheduled watchlist audits with webhook/
 org/user scan, batch audits, report comparison, a reusable CI
 workflow, and a Docker deployment.</p>
 
-<h2>Install and run</h2>
-<p>Python 3.11+, standard library only — no dependencies.</p>
-<pre>git clone https://github.com/veritassoleil4-collab/Repovouch-
-cd Repovouch-
-pip install .
-repovouch audit https://github.com/owner/repo
-repovouch audit https://github.com/owner/repo --sarif out.sarif
-repovouch audit https://github.com/owner/repo --evidence-bundle ./bundle
-repovouch verify-evidence ./bundle/evidence.json
-repovouch keygen --out signer
-repovouch audit https://github.com/owner/repo --evidence evidence.json --sign-key signer.key
-repovouch verify-evidence evidence.json --pubkey signer.pub
-repovouch audit https://github.com/owner/repo --attestation attestation.json --sign-key signer.key
-repovouch verify-attestation attestation.json --pubkey signer.pub
-repovouch audit https://github.com/owner/repo --profile quick
-repovouch serve
-repovouch mcp</pre>
-<p class="muted">The package is not published to PyPI; install it from
-a checkout or a release tarball.</p>
+<h2>Get RepoVouch</h2>
+<p>RepoVouch is proprietary and its code repository is private, so
+there is no public checkout to install from. Access is through the
+hosted endpoint below.</p>
+<p><strong>Official MCP Registry:</strong> published December 18, 2026 as
+<code>io.github.veritassoleil4-collab/repovouch@3.17.4</code> (remote
+endpoint; access is through an MCPRush plan, below). A Glama listing is
+pending its hourly Registry sync — not live yet.</p>
+<p><strong>MCPRush:</strong> listing submitted and <strong>in review</strong>
+as of December 18, 2026 — not live yet, so no plan can be bought today.
+Submitted plans: Free $0/month (25 calls), Pro $29/month (500 calls),
+Team $49/month (2,000 calls). This page will be updated when the review
+decision lands; until then, treat those prices as submitted, not offered.</p>
+<p>Hosted audits run unauthenticated probes only and never accept tokens
+as tool arguments. INCONCLUSIVE is reported as inconclusive — never
+rounded up to SECURE.</p>
 
 <h2>Honest limits</h2>
 <ul>
@@ -186,9 +190,9 @@ short pattern list. It is not a substitute for a dedicated secret
 scanner over code you control.</li>
 </ul>
 
-<p class="muted">This page is static distribution groundwork included
-in the repository under <code>docs/</code>; it is not deployed
-anywhere, and no pricing is stated. RepoVouch is proprietary —
-all rights reserved, Ghost Developer Studio.</p>
+<p class="muted">Updated December 18, 2026. RepoVouch is proprietary —
+all rights reserved, Ghost Developer Studio. The code repository is
+private; this page and the proof page are the public record, including
+dated corrections when a claim did not survive re-verification.</p>
 </body>
 </html>
