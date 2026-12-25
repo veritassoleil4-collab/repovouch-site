@@ -54,16 +54,17 @@ concrete remediation step.</p>
 <thead><tr><th>Probe</th><th>What a hit proves</th></tr></thead>
 <tbody>
 <tr><td>Public API lookup</td><td>The host API returns the repository to an anonymous request.</td></tr>
-<tr><td>Public git access (ls-remote)</td><td>Anonymous git clone/fetch is possible.</td></tr>
-<tr><td>Unauthenticated web page</td><td>The repository page loads without sign-in.</td></tr>
+<tr><td>Public git access (ls-remote)</td><td>Anonymous clone/fetch is possible.</td></tr>
+<tr><td>Unauthenticated web page</td><td>The repository page loads without sign-in. A renamed/transferred GitHub repository is reported with its current address (redirected_to) — re-audit the current name.</td></tr>
 <tr><td>Raw file access</td><td>A common file (README / LICENSE) is publicly readable.</td></tr>
 <tr><td>Public forks / mirrors</td><td>A public copy exists that privatising the origin will not recall.</td></tr>
 <tr><td>Search-engine indexing</td><td>The repository is discoverable through DuckDuckGo, Bing or Brave.</td></tr>
-<tr><td>Package-registry name match</td><td>A same-named npm/PyPI package exists (name heuristic, medium — never flips the verdict alone).</td></tr>
+<tr><td>Package-registry name match</td><td>A same-named npm, PyPI, crates.io, RubyGems or NuGet package exists, or the Go module proxy serves github.com/owner/repo (GitHub repositories only; name heuristic, medium — never flips the verdict alone). The package's declared repository/homepage URL is compared with the audited repository: a match is stronger evidence, a mismatch or missing URL is a plain name match; a Go module hit's provenance is inherent in the module path, though a cached copy can predate the repository going private.</td></tr>
 <tr><td>Public code search</td><td>The code is in the grep.app or Sourcegraph public index.</td></tr>
 <tr><td>Web archive / cache</td><td>The Wayback Machine holds a capture of the repository page.</td></tr>
-<tr><td>Container-registry name match</td><td>A same-named public Docker Hub image exists (name heuristic, medium — GHCR is not checked).</td></tr>
+<tr><td>Container-registry name match</td><td>A same-named public Docker Hub, Quay.io or GHCR image exists (name heuristic, medium; GHCR is checked for GitHub repositories via its anonymous token flow, evidence names each registry separately).</td></tr>
 <tr><td>GitHub Pages site</td><td>A site is published at owner.github.io/repo — content from the repository is public even if the repository is private.</td></tr>
+<tr><td>Public release assets</td><td>GitHub/GitLab release assets (binaries, source tarballs) are publicly downloadable (v1.8.0).</td></tr>
 <tr><td>Authenticated access (opt-in)</td><td>With a token you supply: token can read it and the public cannot is the strongest SECURE evidence; both can read it is EXPOSED.</td></tr>
 </tbody>
 </table>
@@ -92,11 +93,29 @@ repository or its history.</p>
 
 <h2>Evidence you can hand to someone</h2>
 <p>An audit can be written as a tamper-evident evidence report: a
-SHA-256 hash chain over the verdict and every probe, optionally
-HMAC-signed with a key from the environment, verifiable later with
-<code>repovouch verify-evidence</code>. Evidence bundles package the
+SHA-256 hash chain over the verdict and every probe, verifiable
+later with <code>repovouch verify-evidence</code>. It can be
+<strong>Ed25519-signed</strong> (v2.0.0: <code>repovouch
+keygen</code> creates a keypair — private key file mode 0600,
+never printed — <code>audit --sign-key</code> signs, and anyone
+with the public key can verify with
+<code>verify-evidence --pubkey</code>: public-key provenance,
+not shared-secret). HMAC signing with a key from the
+environment is also supported, and the two can coexist.
+Evidence bundles package the
 signed evidence JSON with an HTML report and verification
-instructions. Reports also export as JSON, self-contained HTML, CSV
+instructions. An audit can also be exported as an
+<strong>in-toto/DSSE attestation</strong> (v2.1.0:
+<code>audit --attestation</code> — in-toto Statement v1,
+subject = repository URL + evidence digest, predicate =
+verdict/severity/probe summary — Ed25519-signed over the DSSE
+PAE with <code>--sign-key</code>, unsigned with a stated note
+otherwise; <code>verify-attestation --pubkey</code> verifies,
+and a signed evidence bundle carries
+<code>attestation.json</code>). Probe profiles (<code>--profile
+quick|standard|full</code>, <code>--only</code>/<code>--skip</code>)
+trade coverage for speed and control, and
+<code>repovouch schema</code> prints the report JSON Schema. Reports also export as JSON, self-contained HTML, CSV
 history, and SARIF 2.1.0 for GitHub code scanning. A demo HTML
 report from a real live audit of the public
 <code>python/cpython</code> repository is included alongside this
@@ -153,14 +172,27 @@ other route, leak or copy exists.</li>
 <li>Search, code-search and archive absence is weak evidence: a
 repository can be public and unindexed, or indexed elsewhere.</li>
 <li>Package- and container-registry matches are name heuristics,
-not proof of origin, and never flip a verdict on their own.</li>
+not proof of origin, and never flip a verdict on their own.
+Package provenance compares self-declared registry
+metadata URLs, which can be wrong or stale. The release-assets
+probe (v1.8.0) lists only the latest GitHub/GitLab
+release; mirrored assets are not seen.</li>
 <li>Some routes are skipped on some hosts (for example raw-file
-and forks on Azure DevOps and SourceHut, and GHCR entirely);
+and forks on Azure DevOps and SourceHut, and GHCR on non-GitHub hosts);
 skipped is reported as skipped, not tested.</li>
 <li>An unsigned evidence chain proves a file was not altered after
 creation, not who created it. HMAC signing proves a holder of the
 shared key created it — shared-secret provenance, not public-key
-identity.</li>
+identity. Ed25519 signing proves the holder of that private key
+created it and anyone with the public key can verify that, but
+who the holder is and which public key to trust must come from
+out of band (publish the fingerprint somewhere an attacker
+cannot rewrite). A signed DSSE attestation proves the key
+holder attested to that verdict summary (same out-of-band
+trust limit); an unsigned one proves nothing about who
+produced it. A quick-profile SECURE means the decisive
+routes did not expose the repository — copies and indexes were
+not tested.</li>
 <li>The secret check samples only a few already-public files for a
 short pattern list. It is not a substitute for a dedicated secret
 scanner over code you control.</li>
