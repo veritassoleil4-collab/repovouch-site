@@ -123,13 +123,13 @@ report from a real live audit of the public
 page as <code>demo-report.html</code>.</p>
 
 <h2>Built for agents and automation</h2>
-<p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server with
-seven tools: audit, delete_check, title_check, audit_org, history,
-dashboard and verify_evidence. <code>delete_check</code> is read-only
+<p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server.
+<code>delete_check</code> is read-only
 verification that a deleted or private resource is no longer publicly
-served — it deletes nothing and makes no writes. A hosted Streamable
-HTTP endpoint (v3.17.4) serves the same tools behind gateway-token
-authentication; a separate low-privilege health token allows only
+served — it deletes nothing and makes no writes. The hosted Streamable
+HTTP endpoint runs <strong>v3.23.0</strong> (deployed December 24, 2026)
+behind gateway-token authentication — its live <code>tools/list</code>
+returned 12 tools on December 23, 2026; a separate low-privilege health token allows only
 initialize, ping and tools/list for directory health checks, with
 tools/call denied.
 Tokens are read from the server environment only and are rejected
@@ -143,13 +143,22 @@ workflow, and a Docker deployment.</p>
 <p>RepoVouch is proprietary and its code repository is private, so
 there is no public checkout to install from. Access is through the
 hosted endpoint below.</p>
-<p><strong>Official MCP Registry:</strong> published December 18, 2026 as
-<code>io.github.veritassoleil4-collab/repovouch@3.17.4</code> (remote
-endpoint; access is through an MCPRush plan, below). Also listed on
-<a href="https://glama.ai/mcp/connectors/io.github.veritassoleil4-collab/repovouch">Glama</a>.</p>
+<p><strong>Official MCP Registry:</strong> current entry
+<code>io.github.veritassoleil4-collab/repovouch@3.20.0</code>, published
+December 23, 2026, superseding the original 3.17.4 entry of December 18,
+2026 (remote endpoint; access is through an MCPRush plan, below). Also
+listed on
+<a href="https://glama.ai/mcp/connectors/io.github.veritassoleil4-collab/repovouch">Glama</a>
+(claimed, health checks passing),
+<a href="https://ai.tn/mcp/io-github-veritassoleil4-collab--repovouch">ai.tn</a>,
+<a href="https://openaisuite.com/mcp/io.github.veritassoleil4-collab/repovouch/">OpenAI Suite</a>
+and
+<a href="https://mcpcentral.io/servers/io.github.veritassoleil4-collab/repovouch">MCP Central</a>
+— directory mirrors may lag the versions above.</p>
 <p><strong>MCPRush:</strong> <strong>live</strong> as of December 18, 2026 —
 <a href="https://mcprush.com/veritassoleil4-collab/repovouch-independent-repository-exposure-int-2">install RepoVouch on MCPRush</a>
-(tool-list score 96/100, 7 tools). Plans: Free $0/month (25 calls),
+(tool-list score 96/100, Grade A; release 0.2.0 declares 8 tools).
+Plans: Free $0/month (25 calls),
 Pro $29/month (500 calls), Team $49/month (2,000 calls).</p>
 <p><a href="https://mcprush.com/to/repovouch-independent-repository-exposure-int-2?ref=badge"><img src="https://mcprush.com/badge/repovouch-independent-repository-exposure-int-2/card.svg" alt="RepoVouch MCP server" width="380" height="200"></a></p>
 <p>Hosted audits run unauthenticated probes only and never accept tokens
