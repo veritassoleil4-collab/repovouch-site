@@ -103,28 +103,47 @@ report from a real live audit of the public
 page as <code>demo-report.html</code>.</p>
 
 <h2>Built for agents and automation</h2>
-<p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server with
-audit, audit_org, history, dashboard and verify_evidence tools.
+<p><code>repovouch mcp</code> runs a stdio JSON-RPC MCP server.
+<code>delete_check</code> is read-only
+verification that a deleted or private resource is no longer publicly
+served — it deletes nothing and makes no writes. The hosted Streamable
+HTTP endpoint runs <strong>v3.23.0</strong> (deployed December 24, 2026)
+behind gateway-token authentication — its live <code>tools/list</code>
+returned 12 tools on December 23, 2026; a separate low-privilege health token allows only
+initialize, ping and tools/list for directory health checks, with
+tools/call denied.
 Tokens are read from the server environment only and are rejected
 as tool arguments, so they never transit an agent transcript. There
-is also a web UI with a per-repository dashboard and severity
-trends, scheduled watchlist audits with webhook/email alerts, an
+is also a web UI with a per-repository dashboard with severity
+trends and a since-previous-audit diff, scheduled watchlist audits with webhook/email alerts, an
 org/user scan, batch audits, report comparison, a reusable CI
 workflow, and a Docker deployment.</p>
 
-<h2>Install and run</h2>
-<p>Python 3.11+, standard library only — no dependencies.</p>
-<pre>git clone https://github.com/veritassoleil4-collab/Repovouch-
-cd Repovouch-
-pip install .
-repovouch audit https://github.com/owner/repo
-repovouch audit https://github.com/owner/repo --sarif out.sarif
-repovouch audit https://github.com/owner/repo --evidence-bundle ./bundle
-repovouch verify-evidence ./bundle/evidence.json
-repovouch serve
-repovouch mcp</pre>
-<p class="muted">The package is not published to PyPI; install it from
-a checkout or a release tarball.</p>
+<h2>Get RepoVouch</h2>
+<p>RepoVouch is proprietary and its code repository is private, so
+there is no public checkout to install from. Access is through the
+hosted endpoint below.</p>
+<p><strong>Official MCP Registry:</strong> current entry
+<code>io.github.veritassoleil4-collab/repovouch@3.20.0</code>, published
+December 23, 2026, superseding the original 3.17.4 entry of December 18,
+2026 (remote endpoint; access is through an MCPRush plan, below). Also
+listed on
+<a href="https://glama.ai/mcp/connectors/io.github.veritassoleil4-collab/repovouch">Glama</a>
+(claimed, health checks passing),
+<a href="https://ai.tn/mcp/io-github-veritassoleil4-collab--repovouch">ai.tn</a>,
+<a href="https://openaisuite.com/mcp/io.github.veritassoleil4-collab/repovouch/">OpenAI Suite</a>
+and
+<a href="https://mcpcentral.io/servers/io.github.veritassoleil4-collab/repovouch">MCP Central</a>
+— directory mirrors may lag the versions above.</p>
+<p><strong>MCPRush:</strong> <strong>live</strong> as of December 18, 2026 —
+<a href="https://mcprush.com/veritassoleil4-collab/repovouch-independent-repository-exposure-int-2">install RepoVouch on MCPRush</a>
+(tool-list score 96/100, Grade A; release 0.2.0 declares 8 tools).
+Plans: Free $0/month (25 calls),
+Pro $29/month (500 calls), Team $49/month (2,000 calls).</p>
+<p><a href="https://mcprush.com/to/repovouch-independent-repository-exposure-int-2?ref=badge"><img src="https://mcprush.com/badge/repovouch-independent-repository-exposure-int-2/card.svg" alt="RepoVouch MCP server" width="380" height="200"></a></p>
+<p>Hosted audits run unauthenticated probes only and never accept tokens
+as tool arguments. INCONCLUSIVE is reported as inconclusive — never
+rounded up to SECURE.</p>
 
 <h2>Honest limits</h2>
 <ul>
@@ -147,10 +166,10 @@ short pattern list. It is not a substitute for a dedicated secret
 scanner over code you control.</li>
 </ul>
 
-<p class="muted">This page is static distribution groundwork included
-in the repository under <code>docs/</code>; it is not deployed
-anywhere, and no pricing is stated. RepoVouch is proprietary —
-all rights reserved, Ghost Developer Studio.</p>
+<p class="muted">Updated December 25, 2026. RepoVouch is proprietary —
+all rights reserved, Ghost Developer Studio. The code repository is
+private; this page and the landing page are the public record, including
+dated corrections when a claim did not survive re-verification.</p>
 
 <section style="border:2px solid #b00020;border-radius:10px;padding:1rem 1.2rem;margin:1.5rem 0;background:#fff8f8">
 <h2 style="margin-top:0">Proof, live: the repo that looks private but isn&rsquo;t</h2>
